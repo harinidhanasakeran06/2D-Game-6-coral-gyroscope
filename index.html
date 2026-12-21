@@ -1,48 +1,59 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>G1576: Coral Gyroscope</title>
-  <link rel="stylesheet" href="css/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>G1576 - Coral Gyroscope</title>
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <main class="app">
-    <header class="header">
-      <div><p class="kicker">REEF SHELF SYSTEMS / SIMULATION 1576</p><h1>Coral <span>Gyroscope</span></h1></div>
-      <div class="header-actions"><button id="soundToggle" class="icon-btn" title="Toggle sound">♫ Sound: Off</button><button id="helpButton" class="icon-btn">? Controls</button></div>
+
+<div class="game-container">
+
+    <header>
+        <h1>Coral Gyroscope</h1>
+        <p>Bioluminescent Reef Shelf Simulation</p>
     </header>
-    <section class="dashboard">
-      <div class="metric"><label>STAGE</label><strong id="levelValue">01 / 02</strong></div>
-      <div class="metric"><label>STABILITY</label><strong id="stabilityValue">0%</strong><div class="meter"><i id="stabilityBar"></i></div></div>
-      <div class="metric"><label>PLATFORM TILT</label><strong id="tiltValue">0°</strong></div>
-      <div class="metric"><label>JOLTS</label><strong id="joltValue">0</strong></div>
-      <div class="metric"><label>TIME LEFT</label><strong id="timeValue">00:00</strong></div>
+
+    <section class="hud">
+        <div>Level: <span id="levelValue">1</span></div>
+        <div>Stability: <span id="stabilityValue">0%</span></div>
+        <div>Tilt: <span id="tiltValue">0°</span></div>
+        <div>Jolts: <span id="joltValue">0</span></div>
+        <div>Time: <span id="timeValue">100</span></div>
     </section>
-    <section class="game-frame">
-      <canvas id="gameCanvas" width="1000" height="620"></canvas>
-      <div class="overlay" id="startOverlay">
-        <div class="dialog">
-          <p class="kicker">BIOLUMINESCENT REEF SHELVES</p><div class="orb"></div>
-          <h2>Restore the reef balance</h2>
-          <p>Precess the gyroscope rings and stabilize the floating platform. External jolts and tide barriers will test your timing.</p>
-          <ul><li>Rotate the gimbal rings</li><li>Keep matching charges off the same rail</li><li>Reach the stage stability target</li></ul>
-          <button id="startButton" class="primary">Start Stage 1 <span>→</span></button>
+
+    <canvas id="gameCanvas" width="1000" height="600"></canvas>
+
+    <section class="controls">
+        <button id="startButton">Start Game</button>
+        <button id="leftButton">Rotate Left</button>
+        <button id="rightButton">Rotate Right</button>
+        <button id="precessButton">Precess</button>
+        <button id="nodeButton">Switch Node Rail</button>
+        <button id="pauseButton">Pause</button>
+        <button id="restartButton">Restart</button>
+    </section>
+
+    <section class="objective">
+        <h2>Mission Objective</h2>
+        <p id="objectiveText">
+            Stabilize the floating reef platform.
+        </p>
+        <p id="statusText">Ready to start.</p>
+    </section>
+
+    <div id="endOverlay" class="overlay hidden">
+        <div class="popup">
+            <h2 id="endTitle">Stage Complete</h2>
+            <p id="endMessage"></p>
+            <button id="nextButton">Continue</button>
         </div>
-      </div>
-      <div class="overlay hidden" id="endOverlay">
-        <div class="dialog"><p class="kicker" id="endEyebrow">SIMULATION RESULT</p><div class="orb"></div><h2 id="endTitle">Stage complete</h2><p id="endMessage">Result message</p><button id="nextButton" class="primary">Continue <span>→</span></button><button id="restartButton" class="outline">Restart from Stage 1</button></div>
-      </div>
-      <div class="overlay hidden" id="helpOverlay">
-        <div class="dialog help-dialog"><p class="kicker">QUICK CONTROL GUIDE</p><h2>How to stabilize</h2><div class="help-row"><kbd>←</kbd><kbd>→</kbd><span>Rotate outer gimbal ring</span></div><div class="help-row"><kbd>W</kbd><kbd>S</kbd><span>Precess inner ring</span></div><div class="help-row"><kbd>R</kbd><span>Restart game</span></div><div class="help-row"><span class="mouse">Mouse</span><span>Use the buttons below or click canvas zones</span></div><button id="closeHelp" class="primary">Got it</button></div>
-      </div>
-    </section>
-    <section class="control-panel">
-      <div><label>MANUAL CONTROL</label><p id="objectiveText">Reach the stability target.</p></div>
-      <div class="control-actions"><button id="leftButton" class="outline">↶ Rotate Left</button><button id="rightButton" class="outline">Rotate Right ↷</button><button id="precessButton" class="outline">◎ Precess Ring</button><button id="restartSmall" class="danger">Restart</button></div>
-    </section>
-    <footer><div class="status"><i id="statusLight"></i><span id="statusText">Waiting for operator input.</span></div><div class="legend"><span class="cyan">● Cyan charge</span><span class="coral">● Coral charge</span><span class="gold">◆ Calcifying barrier</span></div></footer>
-  </main>
-  <script type="module" src="js/main.js"></script>
+    </div>
+
+</div>
+
+<script type="module" src="js/main.js"></script>
 </body>
 </html>
