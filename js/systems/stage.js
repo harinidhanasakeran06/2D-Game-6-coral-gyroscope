@@ -1,84 +1,131 @@
-
-import { CONFIG } from "../config.js";
-import { GyroscopeNode } from "../entities/node.js";
+import { Node } from "../entities/node.js";
+import { Platform } from "../entities/platform.js";
 
 export class Stage {
-    constructor(levelIndex) {
-        this.config = CONFIG.LEVELS[levelIndex];
+    constructor(level = 1) {
+        this.level = level;
 
-        this.ringAngle = 0;
-        this.innerAngle = 0;
-
-        this.stability = 40;
-        this.tilt = 25;
+        this.platform = new Platform(
+            400,
+            300,
+            500,
+            250
+        );
 
         this.nodes = [];
+        this.timer = 0;
 
-        for (let i = 0; i < this.config.nodes; i++) {
+        this.completed = false;
+        this.failed = false;
+
+        this.requiredStability =
+            level === 1 ? 70 : 85;
+
+        this.stableTimer = 0;
+        this.requiredStableTime =
+            level === 1 ? 5 : 8;
+
+        this.joltInterval =
+            level === 1 ? 12 : 7;
+
+        this.joltTimer = 0;
+
+        this.createNodes();
+    }
+
+    createNodes() {
+        this.nodes = [];
+
+        const count = this.level === 1 ? 2 : 4;
+
+        for (let i = 0; i < count; i++) {
+            const charge = i % 2 === 0 ? 1 : -1;
+
             this.nodes.push(
-                new GyroscopeNode(
-                    i,
-                    i % 2 === 0 ? "cyan" : "coral",
-                    i % 2,
-                    i * 90
+                new Node(
+                    320 + i * 55,
+                    280 + (i % 2) * 60,
+                    charge,
+                    i
                 )
             );
         }
-
-        this.selectedNode = 0;
-        this.barrier = false;
-        this.barrierTimer = 0;
     }
 
-    rotate(direction) {
-        this.ringAngle += direction * 15;
-        this.stability += 5;
-        this.tilt -= 3;
-    }
-
-    precess() {
-        this.innerAngle += 20;
-
-        this.nodes.forEach(node => {
-            node.switchRail();
-        });
-
-        this.stability += 8;
-        this.tilt -= 4;
-    }
-
-    switchNodeRail() {
-        this.nodes[this.selectedNode].switchRail();
-        this.selectedNode =
-            (this.selectedNode + 1) % this.nodes.length;
-
-        this.stability += 3;
-    }
-
-    update(dt) {
-        if (this.config.barrier) {
-            this.barrierTimer += dt;
-
-            if (this.barrierTimer > 8) {
-                this.barrier = !this.barrier;
-                this.barrierTimer = 0;
-
-                this.nodes.forEach(node => {
-                    node.switchRail();
-                });
-
-                this.stability -= 5;
-            }
+    update(deltaTime) {
+        if (this.completed || this.failed) {
+            return;
         }
 
-        this.stability = Math.max(
-            0,
-            Math.min(100, this.stability)
+        this.timer += deltaTime;
+        this.joltTimer += deltaTime;
+
+        this.platform.update(deltaTime);
+
+        this.nodes.forEach(node => {
+            node.update(deltaTime);
+        });
+
+        if (this.joltTimer >= this.joltInterval) {
+            this.joltTimer = 0;
+
+            this.platform.applyJolt(
+                this.level === 1 ? 0.2 : 0.35
+            );
+        }
+
+        if (
+            this.platform.stability >=
+            this.requiredStability
+        ) {
+            this.stableTimer += deltaTime;
+        } else {
+            this.stableTimer = 0;
+        }
+
+        if (
+            this.stableTimer >=
+            this.requiredStableTime
+        ) {
+            this.completed = true;
+        }
+
+        if (this.platform.stability <= 0) {
+            this.failed = true;
+        }
+
+        if (this.timer >= 120) {
+            this.failed = true;
+        }
+    }
+
+    rotatePlatform(direction) {
+        this.platform.rotate(direction);
+    }
+
+    getProgress() {
+        return Math.min(
+            100,
+            (this.stableTimer /
+                this.requiredStableTime) * 100
+        );
+    }
+
+    reset() {
+        this.platform = new Platform(
+            400,
+            300,
+            500,
+            250
         );
 
-        this.tilt = Math.max(
-            0,
-            Math.min(50, this.tilt)
-        );
+        this.timer = 0;
+        this.stableTimer = 0;
+        this.joltTimer = 0;
+
+        this.completed = false;
+        this.failed = false;
+
+        this.createNodes();
     }
 }
