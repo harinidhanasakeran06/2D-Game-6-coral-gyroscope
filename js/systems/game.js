@@ -1,15 +1,84 @@
-import { CONFIG } from '../config.js';
-import { Stage } from './stage.js';
-import { Physics } from './physics.js';
-import { clamp } from '../utils/math.js';
-export class Game{
- constructor(){this.reset(0);}
- reset(index=0){this.stageIndex=index;this.stage=new Stage(CONFIG.stages[index]);this.running=false;this.finished=false;this.won=false;this.elapsed=0;this.joltCount=0;this.message='Waiting for operator input.';this.physics=new Physics(this);}
- start(){if(!this.finished){this.running=true;this.message='Adjust the rings to settle the platform.';}}
- rotate(dir){if(!this.running)return;this.stage.rotate(dir);this.message=dir<0?'Outer ring rotated counter-clockwise.':'Outer ring rotated clockwise.';}
- precess(dir=1){if(!this.running)return;this.stage.precess(dir);this.message='Precession adjusted. Check node charges and rails.';}
- update(dt){if(!this.running||this.finished)return;this.elapsed+=dt;this.physics.update(dt);if(this.stage.stability>=this.stage.config.target)this.finish(true,'All gyroscope nodes synchronized. Platform stable!');else if(this.elapsed>=this.stage.config.time)this.finish(false,'Time expired. The shelf drifted beyond safe tilt.');else if(this.stage.tilt>CONFIG.maxTilt)this.finish(false,'Current surge pushed the platform beyond its safe angle.');}
- finish(win,msg){this.running=false;this.finished=true;this.won=win;this.message=msg;}
- nextStage(){this.reset(this.stageIndex===0?1:0);}
- get timeLeft(){return Math.max(0,this.stage.config.time-this.elapsed);}
+
+import { Stage } from "./stage.js";
+import { Physics } from "./physics.js";
+import { CONFIG } from "../config.js";
+
+export class Game {
+    constructor() {
+        this.reset(0);
+    }
+
+    reset(level = 0) {
+        this.levelIndex = level;
+        this.stage = new Stage(level);
+
+        this.running = false;
+        this.paused = false;
+        this.finished = false;
+
+        this.elapsed = 0;
+        this.joltCount = 0;
+
+        this.message = "Ready to start.";
+
+        this.physics = new Physics(this);
+    }
+
+    start() {
+        this.running = true;
+        this.paused = false;
+    }
+
+    rotate(direction) {
+        if (!this.running || this.paused) return;
+
+        this.stage.rotate(direction);
+    }
+
+    precess() {
+        if (!this.running || this.paused) return;
+
+        this.stage.precess();
+    }
+
+    switchNode() {
+        if (!this.running || this.paused) return;
+
+        this.stage.switchNodeRail();
+    }
+
+    update(dt) {
+        if (!this.running || this.paused) return;
+
+        this.elapsed += dt;
+
+        this.stage.update(dt);
+        this.physics.update(dt);
+
+        if (
+            this.stage.stability >=
+            this.stage.config.target
+        ) {
+            this.finished = true;
+            this.running = false;
+            this.message = "Stage stabilized successfully!";
+        }
+
+        if (
+            this.elapsed >=
+            this.stage.config.time
+        ) {
+            this.finished = true;
+            this.running = false;
+            this.message = "Time expired!";
+        }
+
+        if (
+            this.stage.tilt >= CONFIG.MAX_TILT
+        ) {
+            this.finished = true;
+            this.running = false;
+            this.message = "Platform destabilized!";
+        }
+    }
 }
