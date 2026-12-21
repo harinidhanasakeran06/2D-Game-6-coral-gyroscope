@@ -1,3 +1,29 @@
-export class Input{
- constructor(game,ui,canvas){this.game=game;this.ui=ui;this.canvas=canvas;window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','w','W','s','S'].includes(e.key))e.preventDefault();if(e.key==='ArrowLeft')game.rotate(-1);if(e.key==='ArrowRight')game.rotate(1);if(['w','W'].includes(e.key))game.precess(1);if(['s','S'].includes(e.key))game.precess(-1);if(['r','R'].includes(e.key))ui.restart();if(e.key==='Enter'&&!game.running&&!game.finished)game.start();});canvas.addEventListener('click',e=>{const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;if(x<.33)game.rotate(-1);else if(x>.66)game.rotate(1);else game.precess();});}
+
+export class Input {
+    constructor(game) {
+        window.addEventListener(
+            "keydown",
+            event => {
+                if (event.key === "ArrowLeft") {
+                    game.rotate(-1);
+                }
+
+                if (event.key === "ArrowRight") {
+                    game.rotate(1);
+                }
+
+                if (event.key === "w") {
+                    game.precess();
+                }
+
+                if (event.key === " ") {
+                    game.paused = !game.paused;
+                }
+
+                if (event.key === "r") {
+                    game.reset(0);
+                }
+            }
+        );
+    }
 }
