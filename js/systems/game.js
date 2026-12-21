@@ -1,27 +1,18 @@
-
 import { Stage } from "./stage.js";
 import { Physics } from "./physics.js";
-import { CONFIG } from "../config.js";
 
 export class Game {
     constructor() {
-        this.reset(0);
-    }
+        this.level = 1;
 
-    reset(level = 0) {
-        this.levelIndex = level;
-        this.stage = new Stage(level);
+        this.stage = new Stage(this.level);
+        this.physics = new Physics();
 
         this.running = false;
         this.paused = false;
-        this.finished = false;
 
-        this.elapsed = 0;
-        this.joltCount = 0;
-
-        this.message = "Ready to start.";
-
-        this.physics = new Physics(this);
+        this.score = 0;
+        this.message = "Stabilize the gyroscope";
     }
 
     start() {
@@ -29,56 +20,65 @@ export class Game {
         this.paused = false;
     }
 
-    rotate(direction) {
-        if (!this.running || this.paused) return;
-
-        this.stage.rotate(direction);
+    pause() {
+        this.paused = !this.paused;
     }
 
-    precess() {
-        if (!this.running || this.paused) return;
+    update(deltaTime) {
+        if (!this.running || this.paused) {
+            return;
+        }
 
-        this.stage.precess();
+        this.stage.update(deltaTime);
+
+        this.physics.updateNodes(
+            this.stage.nodes,
+            deltaTime
+        );
+
+        this.physics.checkNodeCollisions(
+            this.stage.nodes
+        );
+
+        this.stage.nodes.forEach(node => {
+            this.physics.checkPlatformBounds(
+                node,
+                this.stage.platform
+            );
+        });
+
+        if (this.stage.completed) {
+            this.score += 100;
+            this.message = "Stage completed!";
+        }
+
+        if (this.stage.failed) {
+            this.message = "Stability lost!";
+        }
     }
 
-    switchNode() {
-        if (!this.running || this.paused) return;
+    nextStage() {
+        if (this.level >= 2) {
+            this.running = false;
+            this.message = "You completed Coral Gyroscope!";
+            return;
+        }
 
-        this.stage.switchNodeRail();
+        this.level++;
+
+        this.stage = new Stage(this.level);
+        this.message = "Stage 2: Calcifying Current";
     }
 
-    update(dt) {
-        if (!this.running || this.paused) return;
+    restart() {
+        this.level = 1;
 
-        this.elapsed += dt;
+        this.stage = new Stage(this.level);
 
-        this.stage.update(dt);
-        this.physics.update(dt);
+        this.score = 0;
+        this.running = false;
+        this.paused = false;
 
-        if (
-            this.stage.stability >=
-            this.stage.config.target
-        ) {
-            this.finished = true;
-            this.running = false;
-            this.message = "Stage stabilized successfully!";
-        }
-
-        if (
-            this.elapsed >=
-            this.stage.config.time
-        ) {
-            this.finished = true;
-            this.running = false;
-            this.message = "Time expired!";
-        }
-
-        if (
-            this.stage.tilt >= CONFIG.MAX_TILT
-        ) {
-            this.finished = true;
-            this.running = false;
-            this.message = "Platform destabilized!";
-        }
+        this.message = "Stabilize the gyroscope";
     }
 }
