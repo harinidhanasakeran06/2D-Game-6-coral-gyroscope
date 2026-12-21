@@ -1,0 +1,11 @@
+# Controls
+- Left Arrow: Rotate outer ring counter-clockwise
+- Right Arrow: Rotate outer ring clockwise
+- W: Precess forward
+- S: Precess backward
+- R: Restart Stage 1
+- Enter: Start from title screen
+- Click canvas left third: rotate left
+- Click canvas middle third: precess
+- Click canvas right third: rotate right
+- On-screen controls: mouse/touch friendly ring actions

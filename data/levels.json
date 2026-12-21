@@ -1,0 +1,23 @@
+{
+  "game": "G1576 Coral Gyroscope",
+  "levels": [
+    {
+      "id": 1,
+      "title": "Intro Reef Shelf",
+      "nodes": 2,
+      "stabilityTarget": 80,
+      "timeLimit": 95,
+      "jolts": true,
+      "tideBarrier": false
+    },
+    {
+      "id": 2,
+      "title": "Calcifying Passage",
+      "nodes": 4,
+      "stabilityTarget": 88,
+      "timeLimit": 115,
+      "jolts": true,
+      "tideBarrier": true
+    }
+  ]
+}

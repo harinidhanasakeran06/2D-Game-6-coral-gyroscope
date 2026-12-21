@@ -1,0 +1,16 @@
+{
+  "controls": {
+    "left": "ArrowLeft",
+    "right": "ArrowRight",
+    "precessForward": "W",
+    "precessBackward": "S",
+    "restart": "R",
+    "start": "Enter"
+  },
+  "win": "Reach the current stage stability target before time runs out.",
+  "lose": [
+    "Timer reaches zero",
+    "Platform tilt exceeds safe limit"
+  ],
+  "stageTwoRule": "Calcifying tide barriers periodically flip node rail positions. Matching charge nodes must not occupy the same rail."
+}
