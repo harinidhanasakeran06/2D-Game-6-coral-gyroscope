@@ -1,13 +1,76 @@
-export class UI{
- constructor(game){this.game=game;this.el=id=>document.getElementById(id);this.startOverlay=this.el('startOverlay');this.endOverlay=this.el('endOverlay');this.helpOverlay=this.el('helpOverlay');
- this.el('startButton').addEventListener('click',()=>{game.start();this.startOverlay.classList.add('hidden');});
- this.el('restartButton').addEventListener('click',()=>this.restart());this.el('restartSmall').addEventListener('click',()=>this.restart());
- this.el('nextButton').addEventListener('click',()=>{game.nextStage();this.endOverlay.classList.add('hidden');this.startOverlay.classList.remove('hidden');this.el('startButton').textContent=`Start Stage ${game.stageIndex+1}`;});
- this.el('leftButton').addEventListener('click',()=>game.rotate(-1));this.el('rightButton').addEventListener('click',()=>game.rotate(1));this.el('precessButton').addEventListener('click',()=>game.precess());
- this.el('helpButton').addEventListener('click',()=>this.helpOverlay.classList.remove('hidden'));this.el('closeHelp').addEventListener('click',()=>this.helpOverlay.classList.add('hidden'));
- this.el('soundToggle').addEventListener('click',()=>{this.audio?.toggle();this.el('soundToggle').textContent=`♫ Sound: ${this.audio?.enabled?'On':'Off'}`;});}
- setAudio(audio){this.audio=audio;}setSave(save){this.save=save;}
- restart(){this.game.reset(0);this.endOverlay.classList.add('hidden');this.startOverlay.classList.remove('hidden');this.el('startButton').textContent='Start Stage 1';}
- update(){const g=this.game,s=g.stage;this.el('levelValue').textContent=`0${g.stageIndex+1} / 02`;this.el('stabilityValue').textContent=Math.round(s.stability)+'%';this.el('stabilityBar').style.width=s.stability+'%';this.el('tiltValue').textContent=Math.round(s.tilt)+'°';this.el('joltValue').textContent=g.joltCount;const secs=Math.ceil(g.timeLeft);this.el('timeValue').textContent=`${String(Math.floor(secs/60)).padStart(2,'0')}:${String(secs%60).padStart(2,'0')}`;this.el('objectiveText').textContent=`Reach ${s.config.target}% stability. Keep identically charged nodes on different rails.`;this.el('statusText').textContent=g.message;this.el('statusLight').style.background=g.running?'#62f2e1':g.finished?(g.won?'#62f2e1':'#ff8a7d'):'#8bb8bd';
- if(g.finished&&!this.endOverlay.classList.contains('visible')){this.endOverlay.classList.remove('hidden');this.endOverlay.classList.add('visible');this.el('endEyebrow').textContent=g.won?'STAGE CLEARED':'SIMULATION FAILED';this.el('endTitle').textContent=g.won?'Platform stabilized!':'Platform destabilized';this.el('endMessage').textContent=g.message;this.el('nextButton').textContent=g.stageIndex===0?'Continue to Stage 2':'Replay Stage 1';}}
+
+export class UI {
+    constructor(game) {
+        this.game = game;
+
+        this.bindButtons();
+    }
+
+    bindButtons() {
+        document.getElementById("startButton")
+            .onclick = () => this.game.start();
+
+        document.getElementById("leftButton")
+            .onclick = () => this.game.rotate(-1);
+
+        document.getElementById("rightButton")
+            .onclick = () => this.game.rotate(1);
+
+        document.getElementById("precessButton")
+            .onclick = () => this.game.precess();
+
+        document.getElementById("nodeButton")
+            .onclick = () => this.game.switchNode();
+
+        document.getElementById("pauseButton")
+            .onclick = () => {
+                this.game.paused =
+                    !this.game.paused;
+            };
+
+        document.getElementById("restartButton")
+            .onclick = () => this.game.reset(0);
+    }
+
+    update() {
+        const game = this.game;
+        const stage = game.stage;
+
+        document.getElementById("levelValue")
+            .textContent = game.levelIndex + 1;
+
+        document.getElementById("stabilityValue")
+            .textContent =
+                Math.round(stage.stability) + "%";
+
+        document.getElementById("tiltValue")
+            .textContent =
+                Math.round(stage.tilt) + "°";
+
+        document.getElementById("joltValue")
+            .textContent = game.joltCount;
+
+        document.getElementById("timeValue")
+            .textContent =
+                Math.max(
+                    0,
+                    Math.ceil(
+                        stage.config.time - game.elapsed
+                    )
+                );
+
+        document.getElementById("statusText")
+            .textContent = game.message;
+
+        if (game.finished) {
+            document.getElementById("endOverlay")
+                .classList.remove("hidden");
+
+            document.getElementById("endTitle")
+                .textContent = "Simulation Result";
+
+            document.getElementById("endMessage")
+                .textContent = game.message;
+        }
+    }
 }
